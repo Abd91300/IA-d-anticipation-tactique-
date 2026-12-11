@@ -1,0 +1,996 @@
+{
+  "donnees": {
+    "matchs": 34,
+    "actions": 80213,
+    "exemples": 80009,
+    "classes": 276,
+    "classes_observees": 163
+  },
+  "protocole": {
+    "historique": 3,
+    "blocs": 5,
+    "graines": [
+      0,
+      1,
+      2
+    ],
+    "graine_blocs": 20261211,
+    "bootstrap": 2000
+  },
+  "resultats": [
+    {
+      "modele": "frequences",
+      "entrainement": "tous",
+      "evaluation": "leverkusen",
+      "n_actions": 48993,
+      "n_matchs": 34,
+      "top1": 0.06270283509889168,
+      "top1_ic": [
+        0.05751866511729144,
+        0.06791741753065533
+      ],
+      "top1_ecart_type_graines": 0.0,
+      "top3": 0.1956810156552977,
+      "top3_ic": [
+        0.1825559999709965,
+        0.20887781796188637
+      ],
+      "top3_ecart_type_graines": 0.0,
+      "log_loss": 3.548339614862617,
+      "log_loss_ic": [
+        3.5154902816425952,
+        3.586005666008689
+      ],
+      "log_loss_ecart_type_graines": 0.0,
+      "top1_type": 0.45643255158900253,
+      "top1_type_ic": [
+        0.45138458463844056,
+        0.4615154668560839
+      ],
+      "top1_type_ecart_type_graines": 5.551115123125783e-17,
+      "top3_type": 0.9034964178556121,
+      "top3_type_ic": [
+        0.8966365819785672,
+        0.9098535219045776
+      ],
+      "top3_type_ecart_type_graines": 0.0,
+      "top1_zone": 0.13275365868593472,
+      "top1_zone_ic": [
+        0.123035702227794,
+        0.14311544610634536
+      ],
+      "top1_zone_ecart_type_graines": 0.0,
+      "ece": 0.0023007920489365244
+    },
+    {
+      "modele": "frequences",
+      "entrainement": "tous",
+      "evaluation": "adversaires",
+      "n_actions": 31016,
+      "n_matchs": 34,
+      "top1": 0.046459891668816096,
+      "top1_ic": [
+        0.04282186592124564,
+        0.0501859443064134
+      ],
+      "top1_ecart_type_graines": 0.0,
+      "top3": 0.14066933195769926,
+      "top3_ic": [
+        0.13142210063287918,
+        0.15007937961088644
+      ],
+      "top3_ecart_type_graines": 0.0,
+      "log_loss": 3.81711481361982,
+      "log_loss_ic": [
+        3.7673149024777044,
+        3.871405369926965
+      ],
+      "log_loss_ecart_type_graines": 0.0,
+      "top1_type": 0.42984266185194736,
+      "top1_type_ic": [
+        0.4220563180083795,
+        0.4368814519870615
+      ],
+      "top1_type_ecart_type_graines": 0.0,
+      "top3_type": 0.8559130771214857,
+      "top3_type_ic": [
+        0.8448513377600835,
+        0.8651577876739356
+      ],
+      "top3_type_ecart_type_graines": 0.0,
+      "top1_zone": 0.10162496775857621,
+      "top1_zone_ic": [
+        0.09384792933599229,
+        0.10980330359140332
+      ],
+      "top1_zone_ecart_type_graines": 0.0,
+      "ece": 0.014022960167909278
+    },
+    {
+      "modele": "frequences",
+      "entrainement": "adversaires",
+      "evaluation": "leverkusen",
+      "n_actions": 48993,
+      "n_matchs": 34,
+      "top1": 0.04951727797848672,
+      "top1_ic": [
+        0.043912934530057506,
+        0.05505332563325772
+      ],
+      "top1_ecart_type_graines": 6.938893903907228e-18,
+      "top3": 0.1452656501949258,
+      "top3_ic": [
+        0.1305271952262954,
+        0.16036812104424666
+      ],
+      "top3_ecart_type_graines": 0.0,
+      "log_loss": 3.628966715984501,
+      "log_loss_ic": [
+        3.6028765351945484,
+        3.6585011466520845
+      ],
+      "log_loss_ecart_type_graines": 4.440892098500626e-16,
+      "top1_type": 0.45643255158900253,
+      "top1_type_ic": [
+        0.45129715904207335,
+        0.46125523590779544
+      ],
+      "top1_type_ecart_type_graines": 5.551115123125783e-17,
+      "top3_type": 0.902332986344988,
+      "top3_type_ic": [
+        0.895329946686569,
+        0.9091304540728974
+      ],
+      "top3_type_ecart_type_graines": 1.1102230246251565e-16,
+      "top1_zone": 0.09284999897944604,
+      "top1_zone_ic": [
+        0.08160158116161105,
+        0.10470451529207739
+      ],
+      "top1_zone_ecart_type_graines": 1.3877787807814457e-17,
+      "ece": 0.003560848130072361
+    },
+    {
+      "modele": "frequences",
+      "entrainement": "adversaires",
+      "evaluation": "adversaires",
+      "n_actions": 31016,
+      "n_matchs": 34,
+      "top1": 0.04868454990972401,
+      "top1_ic": [
+        0.04438389504905705,
+        0.05327579790056738
+      ],
+      "top1_ecart_type_graines": 0.0,
+      "top3": 0.1534691771988651,
+      "top3_ic": [
+        0.1447346284884885,
+        0.1624422447643877
+      ],
+      "top3_ecart_type_graines": 0.0,
+      "log_loss": 3.786100459147914,
+      "log_loss_ic": [
+        3.7452467572760537,
+        3.833514380669764
+      ],
+      "log_loss_ecart_type_graines": 0.0,
+      "top1_type": 0.42984266185194736,
+      "top1_type_ic": [
+        0.42189368570415203,
+        0.43682450038378173
+      ],
+      "top1_type_ecart_type_graines": 0.0,
+      "top3_type": 0.8533337632189838,
+      "top3_type_ic": [
+        0.8415745431428645,
+        0.863918811897946
+      ],
+      "top3_type_ecart_type_graines": 0.0,
+      "top1_zone": 0.11161980913077121,
+      "top1_zone_ic": [
+        0.1028417827349591,
+        0.12133099380252318
+      ],
+      "top1_zone_ecart_type_graines": 1.3877787807814457e-17,
+      "ece": 0.0043445573260169415
+    },
+    {
+      "modele": "frequences",
+      "entrainement": "leverkusen",
+      "evaluation": "leverkusen",
+      "n_actions": 48993,
+      "n_matchs": 34,
+      "top1": 0.06213132488314657,
+      "top1_ic": [
+        0.05718361296126601,
+        0.06667630047352018
+      ],
+      "top1_ecart_type_graines": 0.0008082374981415066,
+      "top3": 0.19198661033208825,
+      "top3_ic": [
+        0.18071420793556797,
+        0.20328078538864067
+      ],
+      "top3_ecart_type_graines": 0.0010680281225441297,
+      "log_loss": 3.536296063993625,
+      "log_loss_ic": [
+        3.492674789308619,
+        3.5835605204826857
+      ],
+      "log_loss_ecart_type_graines": 0.00030711498922972823,
+      "top1_type": 0.45643255158900253,
+      "top1_type_ic": [
+        0.4515557096615795,
+        0.461256148748079
+      ],
+      "top1_type_ecart_type_graines": 5.551115123125783e-17,
+      "top3_type": 0.9034215772321217,
+      "top3_type_ic": [
+        0.8955386682740785,
+        0.9108681474145061
+      ],
+      "top3_type_ecart_type_graines": 0.0006271957042294224,
+      "top1_zone": 0.13275365868593472,
+      "top1_zone_ic": [
+        0.12200221555934863,
+        0.14242144989037953
+      ],
+      "top1_zone_ecart_type_graines": 0.0,
+      "ece": 0.005039604720430413
+    },
+    {
+      "modele": "frequences",
+      "entrainement": "leverkusen",
+      "evaluation": "adversaires",
+      "n_actions": 31016,
+      "n_matchs": 34,
+      "top1": 0.046072994583440795,
+      "top1_ic": [
+        0.04235196939717886,
+        0.04987950706457198
+      ],
+      "top1_ecart_type_graines": 0.0005471551053803558,
+      "top3": 0.1372194996131029,
+      "top3_ic": [
+        0.12772765150791338,
+        0.1457332880625846
+      ],
+      "top3_ecart_type_graines": 0.0018694466100495544,
+      "log_loss": 3.8953328100460105,
+      "log_loss_ic": [
+        3.83296986880128,
+        3.963899914939278
+      ],
+      "log_loss_ecart_type_graines": 0.0002865817042472427,
+      "top1_type": 0.42984266185194736,
+      "top1_type_ic": [
+        0.4214835093398175,
+        0.4370722291406515
+      ],
+      "top1_type_ecart_type_graines": 0.0,
+      "top3_type": 0.8457570286303843,
+      "top3_type_ic": [
+        0.831691901204389,
+        0.8574214972863072
+      ],
+      "top3_type_ecart_type_graines": 0.0016759338945534147,
+      "top1_zone": 0.10162496775857621,
+      "top1_zone_ic": [
+        0.09412977117720811,
+        0.10992706958464926
+      ],
+      "top1_zone_ecart_type_graines": 0.0,
+      "ece": 0.021211564510299184
+    },
+    {
+      "modele": "markov",
+      "entrainement": "tous",
+      "evaluation": "leverkusen",
+      "n_actions": 48993,
+      "n_matchs": 34,
+      "top1": 0.531504500642949,
+      "top1_ic": [
+        0.5199963238909486,
+        0.5420785114309631
+      ],
+      "top1_ecart_type_graines": 0.0,
+      "top3": 0.7678852080909517,
+      "top3_ic": [
+        0.7574733943317987,
+        0.777610796073703
+      ],
+      "top3_ecart_type_graines": 0.0,
+      "log_loss": 1.66038122747017,
+      "log_loss_ic": [
+        1.6194686666891427,
+        1.701358819658395
+      ],
+      "log_loss_ecart_type_graines": 0.0,
+      "top1_type": 0.8380380870736636,
+      "top1_type_ic": [
+        0.8269328164969696,
+        0.8488170246819814
+      ],
+      "top1_type_ecart_type_graines": 0.0,
+      "top3_type": 0.9675055620190639,
+      "top3_type_ic": [
+        0.9653795986541598,
+        0.9696179308714483
+      ],
+      "top3_type_ecart_type_graines": 0.0,
+      "top1_zone": 0.6312942665278714,
+      "top1_zone_ic": [
+        0.6236773133681225,
+        0.6388953692739364
+      ],
+      "top1_zone_ecart_type_graines": 0.0,
+      "ece": 0.008500925974762595
+    },
+    {
+      "modele": "markov",
+      "entrainement": "tous",
+      "evaluation": "adversaires",
+      "n_actions": 31016,
+      "n_matchs": 34,
+      "top1": 0.49087567706989943,
+      "top1_ic": [
+        0.48018951411987976,
+        0.5001434864143881
+      ],
+      "top1_ecart_type_graines": 0.0,
+      "top3": 0.7159530564869745,
+      "top3_ic": [
+        0.7040689578821193,
+        0.7271361213657525
+      ],
+      "top3_ecart_type_graines": 0.0,
+      "log_loss": 1.8643431685864162,
+      "log_loss_ic": [
+        1.8189112785243922,
+        1.9166244004632824
+      ],
+      "log_loss_ecart_type_graines": 2.220446049250313e-16,
+      "top1_type": 0.7853688418880578,
+      "top1_type_ic": [
+        0.7696209198639266,
+        0.7992198499001869
+      ],
+      "top1_type_ecart_type_graines": 1.1102230246251565e-16,
+      "top3_type": 0.9531532112458087,
+      "top3_type_ic": [
+        0.9484559881675327,
+        0.9575153315203799
+      ],
+      "top3_type_ecart_type_graines": 0.0,
+      "top1_zone": 0.611361877740521,
+      "top1_zone_ic": [
+        0.604632239283621,
+        0.6179913202743967
+      ],
+      "top1_zone_ecart_type_graines": 0.0,
+      "ece": 0.011019270846397144
+    },
+    {
+      "modele": "markov",
+      "entrainement": "adversaires",
+      "evaluation": "leverkusen",
+      "n_actions": 48993,
+      "n_matchs": 34,
+      "top1": 0.5287490049598922,
+      "top1_ic": [
+        0.517891062794249,
+        0.5397352331983334
+      ],
+      "top1_ecart_type_graines": 0.0,
+      "top3": 0.7528626538485089,
+      "top3_ic": [
+        0.7435682412232898,
+        0.7620063859625935
+      ],
+      "top3_ecart_type_graines": 0.0,
+      "log_loss": 1.7291959442928182,
+      "log_loss_ic": [
+        1.6869361926742827,
+        1.7695767736789634
+      ],
+      "log_loss_ecart_type_graines": 2.220446049250313e-16,
+      "top1_type": 0.8337925826138428,
+      "top1_type_ic": [
+        0.8223717065206093,
+        0.8445035412193795
+      ],
+      "top1_type_ecart_type_graines": 0.0,
+      "top3_type": 0.9643826669115996,
+      "top3_type_ic": [
+        0.9620116985398149,
+        0.9667681248174628
+      ],
+      "top3_type_ecart_type_graines": 1.1102230246251565e-16,
+      "top1_zone": 0.628008082787337,
+      "top1_zone_ic": [
+        0.6202131323405408,
+        0.6357318785004521
+      ],
+      "top1_zone_ecart_type_graines": 0.0,
+      "ece": 0.025380804742238434
+    },
+    {
+      "modele": "markov",
+      "entrainement": "adversaires",
+      "evaluation": "adversaires",
+      "n_actions": 31016,
+      "n_matchs": 34,
+      "top1": 0.4890379159143668,
+      "top1_ic": [
+        0.4788904661078418,
+        0.49844107829109247
+      ],
+      "top1_ecart_type_graines": 0.0,
+      "top3": 0.7098916688160949,
+      "top3_ic": [
+        0.6985525752297793,
+        0.7200717287119339
+      ],
+      "top3_ecart_type_graines": 0.0,
+      "log_loss": 1.8975813791738978,
+      "log_loss_ic": [
+        1.8507560463956638,
+        1.9468869448838502
+      ],
+      "log_loss_ecart_type_graines": 0.0,
+      "top1_type": 0.7846272891410885,
+      "top1_type_ic": [
+        0.7699909066712566,
+        0.7981851490875154
+      ],
+      "top1_type_ecart_type_graines": 0.0,
+      "top3_type": 0.9523471756512768,
+      "top3_type_ic": [
+        0.9477441108528359,
+        0.9567199091683323
+      ],
+      "top3_type_ecart_type_graines": 0.0,
+      "top1_zone": 0.6091049780758319,
+      "top1_zone_ic": [
+        0.602176133116866,
+        0.61642977999934
+      ],
+      "top1_zone_ecart_type_graines": 0.0,
+      "ece": 0.00840935210578386
+    },
+    {
+      "modele": "markov",
+      "entrainement": "leverkusen",
+      "evaluation": "leverkusen",
+      "n_actions": 48993,
+      "n_matchs": 34,
+      "top1": 0.5301641731131658,
+      "top1_ic": [
+        0.519464693384856,
+        0.5409545032069244
+      ],
+      "top1_ecart_type_graines": 0.00023351638399675997,
+      "top3": 0.7632586968206342,
+      "top3_ic": [
+        0.752744137078847,
+        0.7729380905988393
+      ],
+      "top3_ecart_type_graines": 0.0006291852861536123,
+      "log_loss": 1.7079811170796086,
+      "log_loss_ic": [
+        1.6598631174780891,
+        1.7538497213340207
+      ],
+      "log_loss_ecart_type_graines": 0.0005273376542221183,
+      "top1_type": 0.8353778430932309,
+      "top1_type_ic": [
+        0.8241346694581657,
+        0.8458472651223997
+      ],
+      "top1_type_ecart_type_graines": 0.0005047588292474636,
+      "top3_type": 0.9642465930507079,
+      "top3_type_ic": [
+        0.961902710690645,
+        0.966526786911438
+      ],
+      "top3_type_ecart_type_graines": 0.00010182835335044614,
+      "top1_zone": 0.6291919253770948,
+      "top1_zone_ic": [
+        0.6216567395744386,
+        0.6368352593752565
+      ],
+      "top1_zone_ecart_type_graines": 6.008858997766706e-05,
+      "ece": 0.009026700951182076
+    },
+    {
+      "modele": "markov",
+      "entrainement": "leverkusen",
+      "evaluation": "adversaires",
+      "n_actions": 31016,
+      "n_matchs": 34,
+      "top1": 0.4824176768979451,
+      "top1_ic": [
+        0.4706680186168882,
+        0.49268348411136603
+      ],
+      "top1_ecart_type_graines": 0.0006056660133954844,
+      "top3": 0.7083978161808958,
+      "top3_ic": [
+        0.6963669718214804,
+        0.7194912022944921
+      ],
+      "top3_ecart_type_graines": 0.0011943357606231746,
+      "log_loss": 1.9923360079704466,
+      "log_loss_ic": [
+        1.936868128110378,
+        2.057201313712548
+      ],
+      "log_loss_ecart_type_graines": 0.0011333007222662128,
+      "top1_type": 0.7811022268076692,
+      "top1_type_ic": [
+        0.7656429205264266,
+        0.7963389764323714
+      ],
+      "top1_type_ecart_type_graines": 0.0007712524769155064,
+      "top3_type": 0.946436247958043,
+      "top3_type_ic": [
+        0.9406229469820656,
+        0.9515915000184324
+      ],
+      "top3_type_ecart_type_graines": 0.0008123872061286073,
+      "top1_zone": 0.6083096896225605,
+      "top1_zone_ic": [
+        0.6015030301230813,
+        0.6158389016262776
+      ],
+      "top1_zone_ecart_type_graines": 0.00028148484338638675,
+      "ece": 0.024856878388166245
+    },
+    {
+      "modele": "gradient_boosting",
+      "entrainement": "tous",
+      "evaluation": "leverkusen",
+      "n_actions": 48993,
+      "n_matchs": 34,
+      "top1": 0.56612849454684,
+      "top1_ic": [
+        0.5563050673178416,
+        0.5755135475170884
+      ],
+      "top1_ecart_type_graines": 5.852758058663017e-05,
+      "top3": 0.8371604106709122,
+      "top3_ic": [
+        0.8291294213050502,
+        0.8445247791156646
+      ],
+      "top3_ecart_type_graines": 5.773124986724813e-05,
+      "log_loss": 1.4072472452933154,
+      "log_loss_ic": [
+        1.3701694669395514,
+        1.4447875337416267
+      ],
+      "log_loss_ecart_type_graines": 0.00048191373091258425,
+      "top1_type": 0.8501282496138904,
+      "top1_type_ic": [
+        0.8396140069932702,
+        0.8602662893559329
+      ],
+      "top1_type_ecart_type_graines": 7.875844102075675e-05,
+      "top3_type": 0.9764932405309601,
+      "top3_type_ic": [
+        0.9745689758033965,
+        0.9783500360466646
+      ],
+      "top3_type_ecart_type_graines": 6.938432719766226e-05,
+      "top1_zone": 0.6516441124242238,
+      "top1_zone_ic": [
+        0.6452969937686804,
+        0.6580229950100371
+      ],
+      "top1_zone_ecart_type_graines": 0.0006015788301239411,
+      "ece": 0.012168265574076216
+    },
+    {
+      "modele": "gradient_boosting",
+      "entrainement": "tous",
+      "evaluation": "adversaires",
+      "n_actions": 31016,
+      "n_matchs": 34,
+      "top1": 0.5263734846530823,
+      "top1_ic": [
+        0.5153705095794737,
+        0.5356507087513857
+      ],
+      "top1_ecart_type_graines": 0.0007506091518457068,
+      "top3": 0.7852936118992347,
+      "top3_ic": [
+        0.7732678192237327,
+        0.7964310103684258
+      ],
+      "top3_ecart_type_graines": 0.0003118523370421114,
+      "log_loss": 1.620055045106614,
+      "log_loss_ic": [
+        1.569436799997551,
+        1.678378896428738
+      ],
+      "log_loss_ecart_type_graines": 8.913140905343188e-05,
+      "top1_type": 0.8111512337718166,
+      "top1_type_ic": [
+        0.7965122024892785,
+        0.8248969679831611
+      ],
+      "top1_type_ecart_type_graines": 0.0006428551469666647,
+      "top3_type": 0.965867079356891,
+      "top3_type_ic": [
+        0.9620241470384895,
+        0.9695127120448436
+      ],
+      "top3_type_ecart_type_graines": 0.0001063912704906355,
+      "top1_zone": 0.6310398933883586,
+      "top1_zone_ic": [
+        0.625717467144345,
+        0.636392726775249
+      ],
+      "top1_zone_ecart_type_graines": 0.0006319830809040282,
+      "ece": 0.01817267725110716
+    },
+    {
+      "modele": "gradient_boosting",
+      "entrainement": "adversaires",
+      "evaluation": "leverkusen",
+      "n_actions": 48993,
+      "n_matchs": 34,
+      "top1": 0.5495751093693657,
+      "top1_ic": [
+        0.5397098665741327,
+        0.558498412356134
+      ],
+      "top1_ecart_type_graines": 0.0005336455289837832,
+      "top3": 0.8193279312010558,
+      "top3_ic": [
+        0.8103587663323016,
+        0.8274730735597973
+      ],
+      "top3_ecart_type_graines": 0.0003237299819258503,
+      "log_loss": 1.5155666636340719,
+      "log_loss_ic": [
+        1.4774360282505932,
+        1.554410306431005
+      ],
+      "log_loss_ecart_type_graines": 0.0002226303716586681,
+      "top1_type": 0.8425829540274459,
+      "top1_type_ic": [
+        0.8310414367943426,
+        0.8532850790693813
+      ],
+      "top1_type_ecart_type_graines": 0.0004697012660065575,
+      "top3_type": 0.969648725328108,
+      "top3_type_ic": [
+        0.9672555713201845,
+        0.9719177418410413
+      ],
+      "top3_type_ecart_type_graines": 0.00027536051197582414,
+      "top1_zone": 0.6412616768381877,
+      "top1_zone_ic": [
+        0.6345882014790479,
+        0.6481084093528277
+      ],
+      "top1_zone_ecart_type_graines": 0.0007461142102615887,
+      "ece": 0.014668718575771839
+    },
+    {
+      "modele": "gradient_boosting",
+      "entrainement": "adversaires",
+      "evaluation": "adversaires",
+      "n_actions": 31016,
+      "n_matchs": 34,
+      "top1": 0.5155511134038346,
+      "top1_ic": [
+        0.5055554645215656,
+        0.5246882015152781
+      ],
+      "top1_ecart_type_graines": 0.000691668511293257,
+      "top3": 0.7726227323531941,
+      "top3_ic": [
+        0.7602601757497579,
+        0.7836382314499096
+      ],
+      "top3_ecart_type_graines": 0.0012832824722099584,
+      "log_loss": 1.6918609963414595,
+      "log_loss_ic": [
+        1.640698461260078,
+        1.7461943602755892
+      ],
+      "log_loss_ecart_type_graines": 0.00019252307111288148,
+      "top1_type": 0.8037034648783423,
+      "top1_type_ic": [
+        0.7886302307724986,
+        0.8175016282737796
+      ],
+      "top1_type_ecart_type_graines": 0.0005200994597439201,
+      "top3_type": 0.9590533917977818,
+      "top3_type_ic": [
+        0.9544948210022166,
+        0.9629450227524635
+      ],
+      "top3_type_ecart_type_graines": 0.00013929887151595472,
+      "top1_zone": 0.6246883329034476,
+      "top1_zone_ic": [
+        0.61871315497286,
+        0.6311872685806832
+      ],
+      "top1_zone_ecart_type_graines": 0.0003554689065544934,
+      "ece": 0.02143905419214114
+    },
+    {
+      "modele": "gradient_boosting",
+      "entrainement": "leverkusen",
+      "evaluation": "leverkusen",
+      "n_actions": 48993,
+      "n_matchs": 34,
+      "top1": 0.5537253621265622,
+      "top1_ic": [
+        0.5434378716175885,
+        0.5634732579169169
+      ],
+      "top1_ecart_type_graines": 0.0005617889726653231,
+      "top3": 0.8215595425196794,
+      "top3_ic": [
+        0.8128840728673322,
+        0.8295090481741415
+      ],
+      "top3_ecart_type_graines": 0.0008045061356672382,
+      "log_loss": 1.5045315711003568,
+      "log_loss_ic": [
+        1.458438997226553,
+        1.5502169924506244
+      ],
+      "log_loss_ecart_type_graines": 0.00041007026061576157,
+      "top1_type": 0.8392831629008227,
+      "top1_type_ic": [
+        0.8277241868554036,
+        0.8502367420406564
+      ],
+      "top1_type_ecart_type_graines": 0.000567364364688573,
+      "top3_type": 0.9672946475346818,
+      "top3_type_ic": [
+        0.9647951195929835,
+        0.9697666354345799
+      ],
+      "top3_type_ecart_type_graines": 0.0005180644805258108,
+      "top1_zone": 0.6448268119935501,
+      "top1_zone_ic": [
+        0.6388655708169261,
+        0.6509870352561895
+      ],
+      "top1_zone_ecart_type_graines": 0.0005166328660983935,
+      "ece": 0.01994932327457706
+    },
+    {
+      "modele": "gradient_boosting",
+      "entrainement": "leverkusen",
+      "evaluation": "adversaires",
+      "n_actions": 31016,
+      "n_matchs": 34,
+      "top1": 0.49978505717479155,
+      "top1_ic": [
+        0.48846805688887374,
+        0.5100044443450673
+      ],
+      "top1_ecart_type_graines": 0.0004941348092413452,
+      "top3": 0.7540839136789614,
+      "top3_ic": [
+        0.7400045290217178,
+        0.7682166250942583
+      ],
+      "top3_ecart_type_graines": 0.0004046980135793019,
+      "log_loss": 1.8184546849353416,
+      "log_loss_ic": [
+        1.7567310718437297,
+        1.8878168616506266
+      ],
+      "log_loss_ecart_type_graines": 0.0027128379407082006,
+      "top1_type": 0.787905167225518,
+      "top1_type_ic": [
+        0.7712814848158935,
+        0.802449442479578
+      ],
+      "top1_type_ecart_type_graines": 0.00030283300669773104,
+      "top3_type": 0.9485104462213051,
+      "top3_type_ic": [
+        0.9430326082662572,
+        0.9534110915914624
+      ],
+      "top3_type_ecart_type_graines": 0.0005022492238649974,
+      "top1_zone": 0.6175199896827445,
+      "top1_zone_ic": [
+        0.6116378288956871,
+        0.6232755001043123
+      ],
+      "top1_zone_ecart_type_graines": 0.0005821340625892667,
+      "ece": 0.04400390560891603
+    }
+  ],
+  "ecarts_specialise_moins_controle": [
+    {
+      "modele": "frequences",
+      "evaluation": "leverkusen",
+      "metrique": "top1",
+      "ecart": 0.012614046904659853,
+      "ic": [
+        0.003707572663428045,
+        0.0210708182888248
+      ]
+    },
+    {
+      "modele": "frequences",
+      "evaluation": "leverkusen",
+      "metrique": "top3",
+      "ecart": 0.046720960137162454,
+      "ic": [
+        0.021255797974630355,
+        0.07224334106874193
+      ]
+    },
+    {
+      "modele": "frequences",
+      "evaluation": "leverkusen",
+      "metrique": "log_loss",
+      "ecart": -0.09267065199087575,
+      "ic": [
+        -0.1252912535328576,
+        -0.05980465095558567
+      ]
+    },
+    {
+      "modele": "frequences",
+      "evaluation": "adversaires",
+      "metrique": "top1",
+      "ecart": -0.0026115553262832086,
+      "ic": [
+        -0.0090815271130525,
+        0.004279590099585574
+      ]
+    },
+    {
+      "modele": "frequences",
+      "evaluation": "adversaires",
+      "metrique": "top3",
+      "ecart": -0.01624967758576219,
+      "ic": [
+        -0.029969267722478786,
+        -0.0031221271988293962
+      ]
+    },
+    {
+      "modele": "frequences",
+      "evaluation": "adversaires",
+      "metrique": "log_loss",
+      "ecart": 0.10923235089809645,
+      "ic": [
+        0.08265684895702109,
+        0.13828630998632271
+      ]
+    },
+    {
+      "modele": "markov",
+      "evaluation": "leverkusen",
+      "metrique": "top1",
+      "ecart": 0.0014151681532735987,
+      "ic": [
+        -0.00021082432263121566,
+        0.0030497320293339522
+      ]
+    },
+    {
+      "modele": "markov",
+      "evaluation": "leverkusen",
+      "metrique": "top3",
+      "ecart": 0.01039604297212527,
+      "ic": [
+        0.005777336568355223,
+        0.015259121768951582
+      ]
+    },
+    {
+      "modele": "markov",
+      "evaluation": "leverkusen",
+      "metrique": "log_loss",
+      "ecart": -0.021214827213209872,
+      "ic": [
+        -0.03249486968782958,
+        -0.009276540223543527
+      ]
+    },
+    {
+      "modele": "markov",
+      "evaluation": "adversaires",
+      "metrique": "top1",
+      "ecart": -0.00662023901642163,
+      "ic": [
+        -0.009731919575861546,
+        -0.0040266599738140426
+      ]
+    },
+    {
+      "modele": "markov",
+      "evaluation": "adversaires",
+      "metrique": "top3",
+      "ecart": -0.0014938526351990272,
+      "ic": [
+        -0.0045627675438302375,
+        0.001688660199238199
+      ]
+    },
+    {
+      "modele": "markov",
+      "evaluation": "adversaires",
+      "metrique": "log_loss",
+      "ecart": 0.0947546287965488,
+      "ic": [
+        0.0786848474643456,
+        0.11292606894744017
+      ]
+    },
+    {
+      "modele": "gradient_boosting",
+      "evaluation": "leverkusen",
+      "metrique": "top1",
+      "ecart": 0.004150252757196605,
+      "ic": [
+        0.001567441221572627,
+        0.006568562108764844
+      ]
+    },
+    {
+      "modele": "gradient_boosting",
+      "evaluation": "leverkusen",
+      "metrique": "top3",
+      "ecart": 0.002231611318623766,
+      "ic": [
+        -0.000747950690321284,
+        0.004993443249118911
+      ]
+    },
+    {
+      "modele": "gradient_boosting",
+      "evaluation": "leverkusen",
+      "metrique": "log_loss",
+      "ecart": -0.01103509253371479,
+      "ic": [
+        -0.022712006923585323,
+        0.002309034188358625
+      ]
+    },
+    {
+      "modele": "gradient_boosting",
+      "evaluation": "adversaires",
+      "metrique": "top1",
+      "ecart": -0.015766056229043087,
+      "ic": [
+        -0.01973725719893542,
+        -0.012082961336979234
+      ]
+    },
+    {
+      "modele": "gradient_boosting",
+      "evaluation": "adversaires",
+      "metrique": "top3",
+      "ecart": -0.01853881867423266,
+      "ic": [
+        -0.022901547228585697,
+        -0.014503439637092492
+      ]
+    },
+    {
+      "modele": "gradient_boosting",
+      "evaluation": "adversaires",
+      "metrique": "log_loss",
+      "ecart": 0.12659368859388231,
+      "ic": [
+        0.10607621822936314,
+        0.1481409360432863
+      ]
+    }
+  ]
+}
