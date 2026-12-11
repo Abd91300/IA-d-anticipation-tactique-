@@ -1,0 +1,698 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[a4paper,hmargin=2.1cm,vmargin=1.9cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{etoolbox}
+\usepackage[hidelinks]{hyperref}
+\apptocmd{\thebibliography}{\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}}{}{}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\emergencystretch}{2em}
+
+\title{État de l'art\\[0.4em]
+\large IA d'anticipation tactique : prédiction de la prochaine action de jeu\\
+et spécialisation d'un modèle sur une équipe}
+\author{Abdullah Ban \and Wassim Slimane \and Younes El Yacoubi \and Youssef Mrabet}
+\date{11 décembre 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+PFE ECE Paris 2026-2027 --- projet PFE27-P-5264\\[0.3em]
+Portfolio, chapitre 1.3\\[0.3em]
+Version 0 --- document de travail
+\end{center}
+
+\vspace{1em}
+
+\noindent\textbf{Source des données.} Le projet s'appuie sur les données ouvertes de StatsBomb
+(\emph{StatsBomb Open Data}, \url{https://github.com/statsbomb/open-data}). Conformément à l'accord
+d'utilisation, toute analyse issue de ces données doit citer StatsBomb comme source et porter son logo ;
+le logo sera ajouté dans la version intégrée au Portfolio. Le projet est académique et non commercial.
+
+\vspace{1em}
+
+\noindent\textbf{Méthode de travail.} Chaque référence citée a été vérifiée le 11 décembre 2026 par une
+recherche web ou par la lecture du dépôt officiel correspondant. Les articles n'ont pas pu être lus en
+texte intégral depuis notre environnement de travail : nous nous appuyons sur leurs résumés, sur des
+extraits renvoyés par la recherche et sur les fichiers README des dépôts de code. Les chiffres donnés
+proviennent de ces lectures. Ce qui n'a pas pu être confirmé est signalé dans le texte et récapitulé en
+section~\ref{sec:nonverifie}.
+
+\vspace{1.5em}
+\setcounter{tocdepth}{1}
+{\small\tableofcontents}
+\newpage
+
+%======================================================================
+\section{Introduction : question posée et périmètre}
+
+Le projet cherche à répondre à deux questions liées. La première est de savoir avec quelle qualité on
+peut prédire la prochaine action de jeu d'une équipe de football, définie comme un couple (type
+d'action, zone d'arrivée), à partir des actions qui précèdent. La seconde, qui est la véritable question
+du projet, est de mesurer ce qu'apporte la spécialisation d'un modèle générique sur une équipe précise :
+un modèle affiné sur les matchs du Bayer Leverkusen 2023/24 prédit-il mieux les actions de Leverkusen
+qu'un modèle générique, et ce gain vient-il de l'équipe elle-même ou simplement du fait d'avoir vu plus
+de données proches des matchs de test ? Le protocole prévoit pour cela un modèle de contrôle, affiné
+sur les actions des adversaires dans les mêmes matchs.
+
+Cet état de l'art couvre donc en priorité les travaux qui prédisent la prochaine action à partir de
+données d'événements (section~\ref{sec:prediction}) et ceux qui caractérisent ou exploitent le style
+propre d'une équipe (section~\ref{sec:style}). Il présente auparavant les données et représentations
+disponibles (section~\ref{sec:donnees}). Trois familles voisines sont traitées plus brièvement, pour
+expliquer pourquoi elles ne constituent pas notre cible : la valorisation d'actions
+(section~\ref{sec:valeur}), les approches fondées sur le tracking ou la vidéo
+(section~\ref{sec:tracking}) et les outils du marché (section~\ref{sec:marche}). La
+section~\ref{sec:synthese} en tire une analyse critique et situe le projet.
+
+Deux limites de périmètre doivent être posées dès maintenant. D'une part, nous ne cherchons ni à
+prédire le résultat d'un match, ni à évaluer la valeur d'une action ou d'un joueur. D'autre part, nous
+travaillons sur des données d'événements enrichies de contexte spatial partiel (les données 360 de
+StatsBomb), et non sur du tracking complet ou de la vidéo.
+
+%======================================================================
+\section{Données et représentations}
+\label{sec:donnees}
+
+\subsection{Données d'événements et données de tracking}
+
+Deux types de données décrivent un match. Les données d'événements enregistrent les actions réalisées
+avec le ballon (passes, conduites, tirs, duels, etc.), chacune avec un instant, une position, un joueur
+et des attributs. Elles sont annotées à partir de la vidéo par des opérateurs : pour le jeu public
+Wyscout, par exemple, l'annotation d'un match est réalisée par trois opérateurs, un par équipe et un
+superviseur~\cite{pappalardorepo}. Les données de tracking donnent la position de tous les joueurs et
+du ballon plusieurs fois par seconde, à partir de caméras dédiées ou du flux télévisé. Les premières
+décrivent ce que fait le porteur du ballon mais presque rien de ce qui se passe loin du ballon ; les
+secondes décrivent tout le terrain mais sont plus coûteuses à produire et beaucoup plus rares en accès
+libre.
+
+Les données \emph{StatsBomb 360} occupent une position intermédiaire : pour chaque événement, elles
+fournissent une image figée (\emph{freeze frame}) de la position des joueurs visibles dans le plan de
+la caméra, accompagnée du polygone de la zone visible. Ce n'est pas du tracking, puisqu'il n'y a pas de
+trajectoire continue et que les joueurs hors champ sont absents, mais cela ajoute à l'événement une
+information sur le placement des joueurs autour du ballon.
+
+\subsection{Formats et outils}
+
+Chaque fournisseur a ses propres définitions d'événements, son format et son système de coordonnées.
+Deux outils libres répondent à ce problème.
+
+SPADL (\emph{Soccer Player Action Description Language}) est un langage commun de description des
+actions avec ballon, introduit par Decroos et al.~\cite{decroos2019actions} en même temps que le cadre
+de valorisation VAEP. La bibliothèque Python \texttt{socceraction}~\cite{socceraction}, sous licence
+MIT, fournit des chargeurs pour les données StatsBomb, Opta, Wyscout, Stats Perform et WhoScored, des
+convertisseurs vers SPADL et vers sa variante \emph{atomic-SPADL}, ainsi qu'une implémentation de xT et
+de VAEP. Son chargeur StatsBomb sait aussi rattacher les données 360 aux événements. SPADL nous
+intéresse directement : il réduit les événements bruts à un vocabulaire fermé de types d'actions avec
+position de départ et d'arrivée, ce qui correspond à la forme de notre cible.
+
+\texttt{kloppy}~\cite{kloppy}, sous licence BSD à trois clauses, propose un modèle de données
+indépendant du fournisseur pour les événements comme pour le tracking, et gère les changements de
+repère. Son README indique la prise en charge de StatsBomb (y compris les images 360), d'Opta, de
+Wyscout (versions 2 et 3), de Metrica, de SkillCorner et de Sportec, entre autres.
+
+\subsection{Jeux de données publics}
+
+Le tableau~\ref{tab:donnees} résume les jeux publics utiles au projet. Trois remarques en découlent.
+
+Premièrement, le jeu public Wyscout de Pappalardo et al.~\cite{pappalardo2019public} est le jeu de
+référence de la littérature sur la prédiction de la prochaine action : la majorité des travaux de la
+section~\ref{sec:prediction} l'utilisent. Il couvre la saison 2017/18 des cinq grands championnats
+européens, la Coupe du monde 2018 et l'Euro 2016. Il n'inclut pas de contexte spatial autour du
+ballon.
+
+Deuxièmement, StatsBomb Open Data est le seul jeu public, parmi ceux que nous avons recensés, qui
+réunit une saison entière d'une même équipe avec les données 360 : les 34 matchs de Bundesliga
+2023/24 du Bayer Leverkusen. C'est ce qui rend possible notre cas d'étude. Le dépôt contient aussi la
+saison 2015/16 des cinq grands championnats, dont nous n'avons pas vérifié la complétude, et qui
+pourrait servir à entraîner le modèle générique.
+
+Troisièmement, les jeux de tracking ouverts sont trop petits pour notre question : sept matchs pour
+IDSSE~\cite{bassek2025integrated}, dix pour SkillCorner, trois pour Metrica. Les auteurs du jeu IDSSE
+relèvent eux-mêmes que sept matchs constituent un échantillon limité pour tirer des conclusions
+robustes en analyse de match.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{P{2.4cm} P{3.4cm} L P{4.8cm}}
+\toprule
+Jeu & Contenu & Volume & Licence et conditions \\
+\midrule
+StatsBomb Open Data~\cite{statsbombopendata} &
+Événements, compositions ; données 360 pour une partie des matchs &
+Dont Bundesliga 2023/24 : 34 matchs, tous de Leverkusen, avec 360 ; saison 2015/16 des cinq grands
+championnats (complétude non vérifiée) &
+Accord propre à StatsBomb (mis à jour le 8 sept. 2023) : pas d'exploitation commerciale des données ni
+des analyses dérivées, pas de fourniture à un tiers, source et logo StatsBomb obligatoires \\
+\addlinespace
+Wyscout public~\cite{pappalardo2019public,pappalardorepo} &
+Événements, matchs, joueurs, équipes, arbitres, entraîneurs (JSON) &
+Environ 1\,941 matchs, 3\,251\,294 événements, 4\,299 joueurs ; saison 2017/18 de cinq championnats,
+Coupe du monde 2018, Euro 2016 &
+CC BY 4.0 d'après le README du dépôt des auteurs ; non relu sur la page figshare \\
+\addlinespace
+IDSSE / DFL~\cite{bassek2025integrated,idssedata} &
+Informations de match, événements et positions (joueurs et ballon) &
+7 matchs de Bundesliga 1 et 2 &
+CC BY 4.0 ; créditer la DFL et citer l'article \\
+\addlinespace
+SkillCorner Open Data~\cite{skillcorneropendata} &
+Tracking issu du flux télévisé, 10 images/s &
+10 matchs d'A-League 2024/25 &
+Fichier de licence MIT, rédigé pour du logiciel (\og the Software \fg{}) \\
+\addlinespace
+Metrica sample data~\cite{metricasample} &
+Tracking et événements d'exemple &
+3 matchs &
+Pas de fichier de licence dans le dépôt \\
+\bottomrule
+\end{tabularx}
+\caption{Jeux de données publics recensés. Les volumes et licences proviennent des dépôts officiels
+consultés le 11 décembre 2026.}
+\label{tab:donnees}
+\end{table}
+
+Une conséquence pratique de l'accord StatsBomb est que le projet doit rester non commercial, ne pas
+redistribuer les données et afficher la source StatsBomb et son logo sur tout livrable public.
+
+%======================================================================
+\section{Prédiction de la prochaine action}
+\label{sec:prediction}
+
+Cette section présente les travaux dont la tâche est la plus proche de la nôtre. Le
+tableau~\ref{tab:prediction} les récapitule ; le texte détaille ce que chacun établit et ses limites.
+
+\subsection{Seq2Event}
+
+Simpson et al.~\cite{simpson2022seq2event} posent le problème sous la forme qui a été reprise depuis :
+prédire le prochain événement (type d'action et localisation) à partir des événements précédents et de
+variables de contexte, avec un modèle à composants Transformer ou récurrents. Le code publié importe
+le jeu public Wyscout~\cite{seq2eventrepo}. D'après le résumé de l'article, les variantes LSTM et
+Transformer obtiennent la meilleure qualité de prédiction et dépassent des méthodes statistiques de
+référence. Les auteurs ne s'arrêtent pas à la prédiction : ils en dérivent un indicateur,
+\emph{poss-util}, construit à partir des probabilités d'action offensive prédites, pour mesurer
+l'utilisation de la possession par une équipe.
+
+Deux points nous importent. D'abord, la prédiction est ici un moyen et non une fin : c'est l'indicateur
+agrégé qui est mis en avant. Ensuite, les auteurs écrivent eux-mêmes, dans les pistes de recherche de
+leur dépôt, qu'il \og n'est pas possible de prédire très précisément la prochaine action \fg{} et que
+c'est la comparaison agrégée entre ce qui était attendu et ce qui s'est produit, sur un grand
+échantillon, qui est la plus parlante ; ils suggèrent d'analyser les résidus pour caractériser des
+styles~\cite{seq2eventrepo}. Cette remarque va dans le sens de notre projet, mais elle reste une piste
+non réalisée dans l'article.
+
+\subsection{NMSTPP}
+
+Yeung, Sit et Fujii~\cite{yeung2025nmstpp} reprennent la tâche de Seq2Event dans le cadre des
+processus ponctuels neuronaux. Leur modèle prédit conjointement le délai avant le prochain événement,
+sa zone et son type, en rendant ces trois sorties dépendantes les unes des autres plutôt
+qu'indépendantes. Les données sont celles du jeu public Wyscout ; les types d'actions sont regroupés
+en cinq classes (passe, dribble, centre, tir, fin de possession) et le terrain est découpé en vingt
+zones. Le dépôt de code indique un découpage entraînement/validation/test de 80/10/10\,\%. Les
+métriques sont l'erreur quadratique moyenne sur le délai et l'entropie croisée sur la zone et sur
+l'action, sommées en une perte totale. D'après les extraits lus, le modèle obtient la meilleure perte
+totale (4,40 en validation) face aux modèles de référence, dont une version modifiée de Seq2Event et
+un modèle statistique simple (autorégression pour le délai, probabilités de transition pour la zone et
+l'action). L'écart entre la variante à sorties dépendantes et la variante à sorties indépendantes est
+de 0,04 sur cette perte totale. Comme Seq2Event, l'article débouche sur un indicateur de possession
+(HPUS), dont la moyenne par équipe est corrélée au classement final, aux buts et aux xG.
+
+La cible de NMSTPP (type regroupé et zone) est la plus proche de la nôtre. Nous retenons aussi que
+l'apport d'un raffinement d'architecture y est d'un ordre de grandeur faible devant la perte totale ;
+nous n'avons pas pu vérifier si l'article accompagne ces écarts d'une mesure de variance.
+
+\subsection{Large Events Models}
+
+Mendes-Neves, Meireles et Mendes-Moreira ont développé une famille de modèles nommée \emph{Large
+Events Models} (LEM), par analogie avec les grands modèles de langue. L'article fondateur, publié dans
+\emph{Machine Learning}~\cite{mendesneves2024lem}, présente un cadre d'apprentissage profond qui prédit
+des aspects du prochain événement (type, probabilité de réussite, détails) et sert de moteur de
+simulation de matchs. D'après une description secondaire, il s'agit d'une chaîne de trois modèles, le
+premier prédisant le type parmi 33 types possibles.
+
+Deux suites modifient l'architecture. \emph{Forecasting Events in Soccer Matches Through
+Language}~\cite{mendesneves2024language} transforme chaque événement en une suite de jetons et entraîne
+un modèle unique, à la manière d'un modèle de langue, sur le jeu public Wyscout (saison 2017/18 des
+cinq grands championnats) ; les auteurs annoncent une précision supérieure à celle du LEM d'origine,
+notamment sur le type du prochain événement. \emph{A Scalable Approach for Unified Large Events
+Models}~\cite{mendesneves2025scalable} remplace la chaîne de classifieurs par un modèle autorégressif
+tabulaire, à base de perceptrons multicouches d'après le code publié, et annonce de meilleures
+précisions et une meilleure qualité de simulation ; le code est conçu pour des données Wyscout~V3, qui
+ne sont pas publiques.
+
+Un troisième article de la même équipe est le travail le plus proche de notre seconde question :
+\emph{Estimating Player Performance in Different Contexts Using Fine-tuned Large Events
+Models}~\cite{mendesneves2024finetuned}. Les auteurs y affinent un LEM pour qu'il reflète le
+comportement d'équipes précises, sur les données Wyscout de la Premier League 2017/18, puis utilisent
+les modèles affinés pour simuler le classement du championnat et des transferts hypothétiques.
+L'évaluation rapportée compare le classement simulé au classement réel, par un écart moyen de
+position. Nous y revenons en section~\ref{sec:style}.
+
+\subsection{A Foundation Model for Soccer}
+
+Baron, Hocevar et Salehe~\cite{baron2024foundation} entraînent un Transformer décodeur à prédire
+l'action suivante à partir d'une séquence d'actions au format SPADL, le terrain étant découpé en cent
+zones. Les données viennent de StatsBomb Open Data : trois saisons de FA Women's Super League (2018/19
+à 2020/21), soit 939\,920 actions sur 326 matchs. Le modèle est comparé à un modèle de Markov d'ordre
+un et à un perceptron multicouche. C'est, à notre connaissance, le travail publié le plus proche du
+nôtre par ses données et sa représentation.
+
+Les auteurs présentent ce travail comme une preuve de concept. D'après un résumé tiers que nous
+n'avons pas pu confronter au texte, le perceptron n'obtient qu'une précision légèrement supérieure à
+celle du modèle de Markov, et l'avantage du Transformer se lit surtout sur la log-vraisemblance
+moyenne, donc sur la qualité des probabilités plutôt que sur l'action la plus probable. Si cette
+lecture est exacte, elle signifie qu'une chaîne de Markov identifie déjà correctement l'action la plus
+probable dans une grande partie des cas.
+
+\subsection{EventGPT (ScoutGPT)}
+
+EventGPT est vérifiable : il s'agit d'une prépublication arXiv de décembre
+2025~\cite{lee2025eventgpt}, d'abord diffusée sous le titre \emph{ScoutGPT} et présentée dans le cadre
+de \emph{Hudl Performance Insights 2025}. Le modèle est un Transformer décodeur de type GPT, qui
+représente chaque événement par des jetons (équipe, joueur, type, position, temps, valeur de l'action)
+et prédit le prochain événement en le conditionnant à l'identité du joueur. Il est évalué sur cinq
+saisons de données d'événements de Premier League. Sur le type du prochain événement, les auteurs
+rapportent 82,91\,\% de précision, contre 80,42\,\% pour une variante Transformer du LEM et 74,07\,\%
+pour le LEM d'origine. L'usage visé est la simulation contrefactuelle : placer un joueur dans une autre
+équipe pour estimer son adéquation. Une suite, soumise à ECML PKDD 2026~\cite{hong2026matches},
+prolonge cette approche générative pour la valorisation contrefactuelle des joueurs.
+
+Les données ne sont pas publiques et l'objectif est le recrutement, non la préparation d'un match.
+L'écart de 2,5 points entre EventGPT et la variante Transformer du LEM donne un ordre de grandeur de
+ce qu'apporte le conditionnement sur le joueur dans ce cadre.
+
+\subsection{Signatures de chemins}
+
+Hirnschall et Bajons~\cite{hirnschall2025path} proposent une approche sans réseau séquentiel : ils
+encodent toute la possession en cours par sa signature de chemin, un résumé mathématique d'une
+trajectoire qui conserve l'ordre des points, puis prédisent le type et la localisation de la prochaine
+action. L'approche évite de fixer une fenêtre d'historique et de construire des variables à la main.
+Sur les données Wyscout publiques, les auteurs annoncent de meilleures pertes qu'un modèle de
+référence de type Transformer, pour un coût de calcul nettement plus faible. L'article est une
+prépublication ; nous n'avons pas lu ses tableaux de résultats.
+
+\subsection{Effet de l'information d'équipe et de joueur}
+
+Romero et al.~\cite{romero2026nextevent} posent une question très proche de la nôtre : l'identité de
+l'équipe ou du joueur améliore-t-elle la prédiction du type de la prochaine action ? Ils étendent une
+variante du LEM à base de perceptron avec des plongements (\emph{embeddings}) d'équipe et de joueur,
+sur le jeu Wyscout, et la comparent à des heuristiques simples (dont la prédiction du type le plus
+fréquent après le type courant) et à XGBoost. D'après le résumé, XGBoost et le perceptron ont des
+performances similaires et dépassent les heuristiques ; un historique plus long améliore la prédiction
+par rapport à un seul événement passé ; mais l'ajout de plongements d'équipe ou de joueur n'améliore
+pas substantiellement la performance. Les auteurs notent toutefois que les plongements appris
+reflètent le rôle des joueurs et le style propre des équipes.
+
+Ce résultat est le plus important pour nous, parce qu'il est en partie négatif : une information
+d'équipe injectée sous forme de plongement n'a pas produit de gain net de prédiction. Il ne répond pas
+exactement à notre question, puisque la spécialisation par affinage est un mécanisme différent et que
+la cible ne comprend pas la zone, mais il fixe une attente raisonnable : l'effet que nous cherchons à
+mesurer peut être petit.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{P{2.3cm} P{2.7cm} P{2.6cm} P{2.4cm} L}
+\toprule
+Travail & Données & Cible prédite & Modèle & Résultat rapporté et limites \\
+\midrule
+Seq2Event \cite{simpson2022seq2event} &
+Wyscout public (nombre de matchs non vérifié) &
+Type et localisation du prochain événement &
+Transformer ou LSTM &
+Dépasse des références statistiques ; sert surtout à construire l'indicateur poss-util \\
+\addlinespace
+NMSTPP \cite{yeung2025nmstpp} &
+Wyscout public, découpage 80/10/10 &
+Délai, zone (20), type (5 classes) &
+Transformer, processus ponctuel &
+Meilleure perte totale (4,40 en validation) ; écart de 0,04 entre variantes \\
+\addlinespace
+LEM \cite{mendesneves2024lem,mendesneves2024language,mendesneves2025scalable} &
+Wyscout public, puis Wyscout V3 &
+Type, réussite et détails du prochain événement &
+Chaîne de classifieurs, puis modèle à jetons, puis modèle tabulaire &
+Chaque version annonce un gain sur la précédente ; orienté simulation \\
+\addlinespace
+Foundation Model \cite{baron2024foundation} &
+StatsBomb Open Data, 326 matchs de WSL, 939\,920 actions &
+Action suivante (SPADL, 100 zones) &
+Transformer décodeur &
+Comparé à Markov et perceptron ; preuve de concept sur un seul championnat \\
+\addlinespace
+EventGPT \cite{lee2025eventgpt} &
+5 saisons de Premier League (non publiques) &
+Type, position, temps et valeur &
+Transformer de type GPT, conditionné au joueur &
+82,91\,\% sur le type contre 80,42\,\% et 74,07\,\% pour deux LEM ; orienté recrutement \\
+\addlinespace
+Signatures \cite{hirnschall2025path} &
+Wyscout public &
+Type et localisation &
+Signatures de chemins &
+Dépasse un Transformer de référence à moindre coût ; prépublication \\
+\addlinespace
+Romero et al. \cite{romero2026nextevent} &
+Wyscout &
+Type de la prochaine action &
+Perceptron (LEM) avec plongements, XGBoost &
+XGBoost et perceptron équivalents ; plongements d'équipe ou de joueur sans gain substantiel \\
+\bottomrule
+\end{tabularx}
+\caption{Travaux sur la prédiction de la prochaine action. Les résultats sont ceux que rapportent les
+auteurs, tels que lus dans les résumés et extraits accessibles ; ils ne sont pas comparables entre
+lignes, les cibles et les données étant différentes.}
+\label{tab:prediction}
+\end{table}
+
+%======================================================================
+\section{Valorisation d'actions et modèles de possession}
+\label{sec:valeur}
+
+Une large part de la recherche sur les données de football ne cherche pas à prédire ce qui va se
+passer mais à dire ce que vaut ce qui s'est passé.
+
+VAEP~\cite{decroos2019actions} attribue à chaque action avec ballon une valeur égale à la variation
+qu'elle provoque dans la probabilité de marquer et dans celle d'encaisser à court terme, estimées par
+des classifieurs sur l'état du jeu décrit en SPADL. \emph{Expected Threat} (xT), introduit par Karun
+Singh~\cite{singh2019xt}, découpe le terrain en zones et donne à chacune une valeur de menace calculée
+itérativement à partir des probabilités de tir, de but et de déplacement du ballon ; la valeur d'une
+passe ou d'une conduite est la différence de menace entre la zone de départ et la zone d'arrivée. Van
+Roy et al.~\cite{vanroy2020comparison} comparent les deux : xT ne valorise que les actions qui
+déplacent le ballon, tandis que la représentation de VAEP lui permet aussi de valoriser des actions
+défensives.
+
+Avec du tracking, la valeur peut être estimée à chaque instant. Fernández, Bornn et
+Cervone~\cite{fernandez2021epv} décomposent la valeur attendue de la possession (EPV) en composantes
+estimées séparément pour les passes, les conduites et les tirs. Les modèles de contrôle de terrain
+(\emph{pitch control}), associés aux travaux de Spearman~\cite{spearman2018beyond} et de Fernández et
+Bornn~\cite{fernandez2018wide}, estiment en chaque point du terrain quelle équipe contrôlerait le
+ballon s'il y arrivait, à partir des positions et vitesses des joueurs.
+
+Ces travaux servent à évaluer des joueurs, à comparer des décisions ou à mesurer la dangerosité d'une
+situation. Ce n'est pas notre cible pour trois raisons. La première est que la question posée diffère :
+ils répondent à \og cette action était-elle bonne ? \fg{}, nous à \og quelle action cette équipe
+va-t-elle faire ? \fg{}. La deuxième est que leur variable cible (un but dans les prochaines actions)
+est rare, alors que la nôtre est observée à chaque événement. La troisième est que l'EPV et le contrôle
+de terrain exigent du tracking complet, que nous n'avons pas pour une saison entière d'une équipe.
+
+Il existe néanmoins un lien. Seq2Event, NMSTPP et l'approche par signatures utilisent leur modèle de
+prédiction pour construire un indicateur de possession ; à l'inverse, un modèle de valeur pourrait
+servir à pondérer nos erreurs, une erreur sur une action dangereuse comptant plus qu'une erreur sur
+une passe latérale. Nous n'intégrons pas cette pondération au protocole initial.
+
+%======================================================================
+\section{Style d'équipe et spécialisation}
+\label{sec:style}
+
+\subsection{Caractériser un style}
+
+Plusieurs travaux montrent que les données d'événements contiennent une signature propre à un joueur
+ou à une équipe. Decroos, Van Haaren et Davis~\cite{decroos2018tactics} extraient automatiquement des
+schémas tactiques récurrents à partir de séquences d'événements. Les \emph{player vectors} de Decroos
+et Davis~\cite{decroos2019playervectors} résument un joueur par un vecteur décrivant les zones qu'il
+occupe et les actions qu'il y réalise, obtenu par factorisation en matrices non négatives ; les
+auteurs valident ces vecteurs par une tâche de ré-identification, en retrouvant l'identité d'un joueur
+à partir de données anonymisées. SoccerMix~\cite{decroos2020soccermix} regroupe les actions par
+modèles de mélange pour décrire le style des joueurs comme celui des équipes. Plus récemment, Romero
+et al.~\cite{romero2026nextevent} observent que les plongements appris par leur modèle de prédiction
+portent une information sur le rôle des joueurs et le style des équipes.
+
+Ce que ces travaux établissent, c'est que le style existe dans les données et qu'il est assez stable
+pour identifier un joueur ou distinguer des équipes. Ce qu'ils n'établissent pas, c'est que ce style
+rende les actions plus prévisibles. Décrire une équipe par ce qu'elle fait en moyenne et prédire ce
+qu'elle fera à l'action suivante sont deux tâches distinctes, et la seconde est la seule que mesure
+notre protocole.
+
+\subsection{Spécialiser un modèle sur une équipe}
+
+Nos recherches n'ont trouvé que deux travaux qui touchent à la spécialisation d'un modèle de
+prédiction d'actions sur une équipe.
+
+Le premier est l'article de Mendes-Neves et al. sur les LEM
+affinés~\cite{mendesneves2024finetuned}. Le principe est celui que nous envisageons : un modèle
+générique entraîné sur un grand volume de données, puis affiné sur les données de la cible. Mais
+l'objectif et l'évaluation sont différents. Les modèles affinés servent à simuler des matchs pour
+estimer la performance d'un joueur dans un autre contexte, et la validation rapportée porte sur le
+classement simulé du championnat. Dans les éléments que nous avons pu lire, nous n'avons pas trouvé de
+mesure du gain de prédiction de la prochaine action apporté par l'affinage sur des matchs tenus à
+l'écart, ni de condition de contrôle qui séparerait l'effet de l'équipe de l'effet d'un simple
+supplément de données. Cette absence est constatée sur le résumé et des extraits, non sur le texte
+intégral.
+
+Le second est l'étude de Romero et al.~\cite{romero2026nextevent}, qui mesure bien un effet sur la
+prédiction mais par un autre mécanisme (des plongements d'équipe et de joueur dans un modèle unique)
+et conclut à l'absence de gain substantiel. EventGPT~\cite{lee2025eventgpt} conditionne lui aussi la
+prédiction sur l'identité, mais celle du joueur, dans un but de recrutement.
+
+Notre interprétation est donc la suivante : l'idée de spécialiser un modèle d'événements sur une
+équipe existe, mais la question \og de combien la spécialisation améliore-t-elle la prédiction sur
+cette équipe, par rapport à un contrôle ? \fg{} ne semble pas avoir reçu de réponse publiée. Nous
+formulons ce constat avec prudence : il repose sur une recherche limitée dans le temps et ne vaut pas
+preuve d'absence.
+
+%======================================================================
+\section{Tracking, anticipation depuis la vidéo et modèles génératifs}
+\label{sec:tracking}
+
+Trois lignes de travaux abordent l'anticipation avec d'autres données. Nous les mentionnons pour
+délimiter le périmètre.
+
+TacticAI~\cite{wang2024tacticai}, développé par Google DeepMind avec des experts du Liverpool FC,
+traite les corners à partir de données de tracking : par apprentissage profond géométrique, il prédit
+le receveur du ballon et la survenue d'un tir, et propose des ajustements de placement des joueurs.
+Selon DeepMind, des experts ont préféré ses suggestions aux dispositifs observés dans 90\,\% des cas.
+C'est l'exemple le plus abouti d'un assistant tactique évalué par des praticiens, mais il porte sur
+une phase arrêtée, avec des données de tracking de club.
+
+Du côté de la vidéo, Dalal et al.~\cite{dalal2025anticipation} introduisent la tâche d'anticipation
+d'actions sur des retransmissions télévisées : prédire les actions liées au ballon qui surviendront
+dans une fenêtre future de cinq ou dix secondes, à partir des seules images déjà vues. Ils publient le
+jeu \emph{SoccerNet Ball Action Anticipation} et un modèle de référence, FAANTRA.
+FOOTPASS~\cite{ochin2025footpass} est un jeu de données pour la détection d'actions (et non leur
+anticipation) dans des matchs complets, avec 54 matchs et 102\,992 événements annotés.
+
+Enfin, les modèles génératifs d'événements (LEM, EventGPT et sa suite) produisent des séquences
+entières et servent à la simulation de matchs ou de transferts. Ils reposent sur la même brique que
+nous, la prédiction de l'événement suivant, mais sont évalués sur la vraisemblance des simulations
+plutôt que sur l'aide apportée à la préparation d'un match.
+
+Ces approches sont hors de notre périmètre : nous n'avons ni tracking complet ni vidéo, et nous ne
+générons pas de séquences longues.
+
+%======================================================================
+\section{Outils du marché}
+\label{sec:marche}
+
+Le tableau~\ref{tab:marche} décrit les outils que rencontre un analyste vidéo. Il est volontairement
+prudent : il ne reprend que ce que nous avons lu sur les pages des éditeurs, à travers des résultats de
+recherche, et ne dit rien des prix. La colonne de droite indique ce que nous n'avons pas vu décrit sur
+ces pages ; elle ne permet pas d'affirmer que la fonction n'existe pas.
+
+Hudl regroupe aujourd'hui trois produits qui étaient distincts. Hudl a annoncé le 12 août 2024 avoir
+finalisé l'acquisition de StatsBomb~\cite{hudlstatsbomb2024}, après celle de Wyscout ; les données
+StatsBomb, désormais commercialisées sous le nom Hudl Statsbomb, alimentent Sportscode et sont reliées
+à la vidéo Wyscout~\cite{hudlproducts}.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\textwidth}{P{2.7cm} L L}
+\toprule
+Outil & Ce que l'éditeur décrit & Ce que nous n'avons pas vu décrit \\
+\midrule
+Hudl Sportscode~\cite{hudlproducts} &
+Analyse vidéo personnalisable : fenêtres de codage et rapports sur mesure, scripts, capture en direct
+sur plusieurs angles &
+Modèle prédictif des actions de l'adversaire ; le codage reste défini et réalisé par l'analyste \\
+\addlinespace
+Hudl Wyscout~\cite{hudlproducts} &
+Base de vidéos et de données couvrant plus de 1\,000 compétitions ; filtres de recherche de joueurs,
+listes, rapports de recrutement ; ouverture des matchs dans Sportscode &
+Prédiction de séquences de jeu ; l'outil est orienté recherche et consultation \\
+\addlinespace
+Hudl Statsbomb~\cite{hudlproducts} &
+Données d'événements (plus de 3\,400 événements par match), modèle de xG, modèle de valeur de
+possession, données 360 &
+Modèle spécialisé par équipe pour anticiper la prochaine action ; les modèles décrits valorisent les
+actions \\
+\addlinespace
+Metrica (PlayBase, GameCloud)~\cite{metricaproducts} &
+Annotation graphique de la vidéo (télestration), suivi automatique des joueurs à partir d'une vidéo
+quelconque, export de coordonnées &
+Prédiction d'actions \\
+\addlinespace
+SkillCorner~\cite{skillcornerproducts} &
+Positions des joueurs et du ballon extraites d'un flux télévisé par vision par ordinateur, livrées par
+API pour être intégrées à d'autres outils &
+Outil d'analyse destiné directement à l'entraîneur ; il s'agit d'un fournisseur de données \\
+\bottomrule
+\end{tabularx}
+\caption{Outils du marché : fonctions décrites par les éditeurs sur les pages consultées le
+11 décembre 2026. Aucune information de prix n'a été vérifiée.}
+\label{tab:marche}
+\end{table}
+
+La lecture que nous en faisons est que ces outils couvrent la collecte, l'organisation et la
+visualisation : ils aident l'analyste à trouver et à montrer des séquences, et fournissent des
+indicateurs de valeur. La préparation d'un match contre un adversaire donné y repose sur le visionnage
+et le codage par l'analyste. Nous n'avons pas trouvé, sur les pages lues, d'outil annonçant une
+prédiction de la prochaine action propre à une équipe. Les clubs et les éditeurs peuvent disposer de
+modèles internes non documentés publiquement ; EventGPT, présenté dans un événement Hudl, montre que
+ce type de recherche existe chez les fournisseurs.
+
+%======================================================================
+\section{Synthèse critique}
+\label{sec:synthese}
+
+\subsection{Constats transverses}
+
+\paragraph{La prochaine action est difficile à prédire, et les références simples sont fortes.}
+Plusieurs sources convergent. Les auteurs de Seq2Event écrivent qu'on ne peut pas prédire très
+précisément la prochaine action~\cite{seq2eventrepo}. Romero et al. trouvent qu'un modèle de gradient
+boosting fait jeu égal avec un réseau de neurones~\cite{romero2026nextevent}. Chez Baron et al., le
+modèle de Markov sert de référence et, d'après le résumé que nous avons lu, il reste proche en
+précision~\cite{baron2024foundation}. Dans NMSTPP, un raffinement d'architecture déplace la perte
+totale de 0,04 sur 4,40~\cite{yeung2025nmstpp}. Dans EventGPT, l'apport du conditionnement sur le
+joueur est de 2,5 points de précision~\cite{lee2025eventgpt}. Nous en concluons que les marges sont
+étroites et qu'un protocole qui n'inclut pas de références simples (fréquences, chaîne de Markov,
+gradient boosting) ne permet pas de dire si un modèle séquentiel apporte quelque chose. Cette
+conclusion est notre interprétation d'indices concordants, non un résultat établi par une étude
+comparative unique.
+
+\paragraph{Les résultats ne sont pas comparables d'un article à l'autre.}
+La cible change à chaque travail : cinq classes d'actions et vingt zones pour NMSTPP, 33 types
+d'événements pour le LEM d'origine, le vocabulaire SPADL et cent zones pour Baron et al., le seul type
+d'action pour Romero et al. Les données changent aussi : Wyscout 2017/18 public, Wyscout~V3 privé,
+StatsBomb pour la WSL, cinq saisons privées de Premier League. Les métriques diffèrent (précision, F1,
+entropie croisée, perte composite, log-vraisemblance). Un chiffre de précision tiré d'un article ne
+peut donc pas servir de point de comparaison pour un autre, et nous ne pourrons pas situer nos
+résultats par rapport à la littérature autrement qu'en réimplémentant des références sur nos propres
+données.
+
+\paragraph{La prédiction est rarement la finalité.}
+Dans presque tous les travaux recensés, le modèle de prédiction sert à autre chose : un indicateur de
+possession (Seq2Event, NMSTPP, signatures), une simulation de matchs (LEM), une évaluation
+contrefactuelle de joueurs (LEM affinés, EventGPT). La qualité de la prédiction elle-même, et ce qui
+la fait varier, est peu étudiée ; Romero et al. constituent l'exception.
+
+\paragraph{L'incertitude statistique est un point que nous n'avons pas pu contrôler.}
+Les écarts rapportés sont petits. Savoir s'ils dépassent la variabilité due à l'initialisation ou au
+découpage des données supposerait que les articles rapportent plusieurs graines et des intervalles de
+confiance. Les résumés et extraits que nous avons lus n'en font pas mention, mais nous n'avons pas eu
+accès aux tableaux complets : nous ne pouvons donc pas affirmer que cette information est absente.
+Nous retenons seulement que, pour des écarts de cet ordre, un protocole sans mesure de variance ne
+permettrait pas de conclure, ce qui justifie le nôtre.
+
+\paragraph{L'information d'équipe n'a pas encore montré de gain net.}
+Le seul travail qui mesure directement l'effet de l'identité de l'équipe sur la prédiction conclut à
+l'absence de gain substantiel~\cite{romero2026nextevent}, alors même que les travaux sur le style
+montrent que cette identité est bien présente dans les
+données~\cite{decroos2019playervectors,decroos2020soccermix}. Ces deux constats ne sont pas
+contradictoires : un style peut être reconnaissable en moyenne sans que l'action suivante en devienne
+beaucoup plus prévisible.
+
+\subsection{Le manque identifié}
+
+À l'issue de cette revue, nous n'avons pas trouvé de travail qui mesure, avec un contrôle, le gain de
+prédiction obtenu en spécialisant un modèle de prochaine action sur une équipe. Les LEM affinés
+spécialisent mais évaluent autre chose ; Romero et al. évaluent la prédiction mais n'affinent pas.
+Aucun des travaux lus ne sépare l'effet \og connaître cette équipe \fg{} de l'effet \og avoir vu plus
+de données de ces matchs \fg{}. Par ailleurs, à notre connaissance, aucun des travaux recensés sur la prochaine
+action n'utilise le contexte spatial des données 360, et les outils du marché n'annoncent pas, sur les
+pages lues, d'anticipation propre à un adversaire.
+
+\subsection{Positionnement du projet}
+
+Le projet ne propose pas une nouvelle architecture. Il se place sur la mesure : quantifier, sur un cas
+réel et public, l'apport de la spécialisation par équipe, avec un protocole qui rende le résultat
+interprétable quel que soit son signe.
+
+Trois choix découlent directement de la revue. Le premier est la comparaison à trois modèles évalués
+sur les mêmes actions de Leverkusen : générique, adapté sur les adversaires des mêmes matchs,
+spécialisé sur Leverkusen. Le modèle adapté est le contrôle qui manque dans les travaux recensés ; si
+le modèle spécialisé ne fait pas mieux que lui, le gain apparent ne vient pas de l'équipe. Le deuxième
+est la présence systématique de références simples (fréquences empiriques, chaîne de Markov, gradient
+boosting), puisque la littérature suggère qu'elles sont difficiles à battre. Le troisième est la
+rigueur statistique : découpage par match pour éviter qu'un même match alimente l'entraînement et le
+test, validation croisée, plusieurs graines et intervalles de confiance, parce que les écarts attendus
+sont petits.
+
+Il faut aussi dire ce que le projet ne pourra pas établir. Le cas d'étude porte sur une seule équipe
+et une seule saison, 34 matchs ; un résultat obtenu sur Leverkusen 2023/24 ne se généralise pas
+automatiquement à d'autres équipes. Le résultat de Romero et al. rend plausible un effet faible ou
+nul. Un tel résultat resterait utile s'il est mesuré proprement : il indiquerait qu'à ce niveau de
+représentation, connaître l'adversaire n'aide pas à anticiper son action suivante, et orienterait
+l'aide à l'analyste vers des régularités agrégées (zones et enchaînements préférés) plutôt que vers la
+prédiction action par action, ce que suggéraient déjà les auteurs de Seq2Event.
+
+Enfin, l'usage visé, aider un analyste vidéo ou un adjoint à préparer un match, n'est évalué par aucun
+des travaux de prédiction recensés ; seul TacticAI a fait juger ses sorties par des experts. Le projet
+reste académique et non commercial, conformément à l'accord d'utilisation des données StatsBomb.
+
+%======================================================================
+\section{Points non vérifiés}
+\label{sec:nonverifie}
+
+Aucun article n'a été lu en texte intégral (voir la note de méthode en première page). Les éléments
+suivants n'ont pas pu être confirmés et doivent être contrôlés sur les textes avant la version finale.
+
+{\small
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item Seq2Event : le nombre de matchs utilisés n'est pas confirmé (un résultat de recherche mentionne
+138 matchs, ce qui paraît peu compatible avec le jeu Wyscout complet) ; les valeurs des métriques et
+la corrélation entre poss-util et xG ne sont pas vérifiées et ne sont donc pas citées.
+\item NMSTPP : la perte totale de 4,40 et l'écart de 0,04 proviennent d'extraits de la prépublication
+arXiv ; les valeurs de la version publiée dans \emph{Applied Intelligence} et celles des modèles de
+référence n'ont pas été lues.
+\item LEM : la composition exacte des données d'entraînement et de test de l'article de \emph{Machine
+Learning} n'est pas vérifiée (deux descriptions secondaires divergent) ; la structure en trois modèles
+et les 33 types viennent d'une source secondaire ; aucun chiffre de précision n'a été lu.
+\item \emph{A Foundation Model for Soccer} : les valeurs de précision et de log-vraisemblance n'ont
+pas été lues ; la comparaison qualitative entre Markov, perceptron et Transformer vient d'un résumé
+tiers.
+\item EventGPT : la liste complète et l'ordre des auteurs varient selon les sources, de même que le
+titre (EventGPT ou ScoutGPT) ; les trois précisions citées viennent d'un extrait de la version arXiv.
+\item Signatures de chemins : le périmètre exact des données (Premier League seule ou cinq
+championnats) et les tableaux de résultats ne sont pas vérifiés.
+\item Romero et al. : les valeurs de précision et de F1 n'ont pas été lues.
+\item LEM affinés : l'absence de mesure du gain de prédiction et de condition de contrôle est
+constatée sur le résumé et des extraits seulement.
+\item Présence ou absence d'intervalles de confiance et de graines multiples dans les articles de la
+section~\ref{sec:prediction} : non vérifiée.
+\item Spearman (2018) et Fernández et Bornn (2018) : titre et conférence confirmés par des sources
+secondaires uniquement.
+\item Billet xT de Karun Singh : daté de 2019 d'après le README de \texttt{socceraction}, de 2018
+dans d'autres sources.
+\item Dalal et al. : les numéros de pages diffèrent selon les sources et ne sont pas donnés.
+\item TacticAI : la liste complète des auteurs n'a pas été relue ; le chiffre de 90\,\% vient du
+billet de blog de DeepMind.
+\item Jeu Wyscout public : licence CC BY 4.0 et volumes lus dans le README du dépôt des auteurs, non
+sur la page figshare ni dans l'article.
+\item StatsBomb Open Data : complétude de la saison 2015/16 des cinq grands championnats non vérifiée ;
+description des données 360 tirée de la documentation d'outils tiers.
+\item Outils du marché : les fonctions sont celles décrites par les éditeurs sur des pages lues à
+travers des résultats de recherche ; aucun prix n'a été vérifié, et la colonne \og non vu décrit \fg{}
+ne prouve pas l'absence d'une fonction.
+\end{itemize}
+}
+
+{\footnotesize
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}
