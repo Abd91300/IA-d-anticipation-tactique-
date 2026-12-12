@@ -27,8 +27,9 @@ def build(force: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
     loader = StatsBombLoader(getter="remote", creds={"user": None, "passwd": None})
     games = loader.games(config.COMPETITION_ID, config.SEASON_ID).sort_values("game_date")
 
-    frames = []
+    frames, names = [], {}
     for game in games.itertuples():
+        names.update(loader.teams(game.game_id).set_index("team_id").team_name.to_dict())
         events = loader.events(game.game_id)
         actions = spadl.statsbomb.convert_to_actions(events, home_team_id=game.home_team_id)
         # Chaque équipe attaque de gauche à droite dans son propre repère.
@@ -37,6 +38,8 @@ def build(force: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
         print(f"{game.game_date:%Y-%m-%d}  journée {game.game_day:>2}  {len(actions)} actions")
 
     actions = pd.concat(frames, ignore_index=True)
+    games["home_team_name"] = games.home_team_id.map(names)
+    games["away_team_name"] = games.away_team_id.map(names)
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
     games.to_parquet(GAMES_PATH, index=False)
     actions.to_parquet(ACTIONS_PATH, index=False)

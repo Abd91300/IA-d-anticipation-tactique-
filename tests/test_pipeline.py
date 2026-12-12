@@ -74,3 +74,32 @@ def test_metrics_on_a_perfect_prediction():
     sums = evaluate.by_match(scores)
     mean, low, high = evaluate.bootstrap_mean(sums, "top1", np.random.default_rng(0))
     assert mean == low == high == 1.0
+
+
+def test_sequence_context_never_contains_the_target():
+    from anticipation.sequence import SequenceData
+
+    actions = toy_actions()
+    examples = dataset.make_examples(actions)
+    sequences = SequenceData(actions, length=5)
+    rows = examples.action_row.to_numpy()[:50]
+    before = sequences.batch(rows)
+
+    # Modifier les actions cibles ne doit rien changer au contexte.
+    sequences.type[rows] = (sequences.type[rows] + 1) % sequences.n_types
+    sequences.xy[rows] = 0.0
+    after = sequences.batch(rows)
+    untouched = ~np.isin(rows[:, None] + np.arange(-5, 0)[None, :], rows)
+    for key in ("type", "zone", "cont"):
+        a, b = before[key].numpy(), after[key].numpy()
+        assert (a[untouched] == b[untouched]).all()
+    assert not before["pad"][:, -1].any()  # l'action précédente existe toujours
+
+
+def test_sequence_padding_stops_at_the_period_start():
+    from anticipation.sequence import SequenceData
+
+    actions = toy_actions(n_games=1, n=40)
+    sequences = SequenceData(actions, length=8)
+    batch = sequences.batch(np.array([22]))  # 3e action de la seconde période
+    assert batch["pad"][0].tolist() == [True] * 6 + [False] * 2

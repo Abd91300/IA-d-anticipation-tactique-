@@ -16,6 +16,9 @@ dependencies = [
     "pyarrow>=15,<21",        # les versions récentes exigent NumPy 2, incompatible avec socceraction
     "scikit-learn>=1.5",
     "lightgbm>=4.3",
+    "torch>=2.2,<2.6",
+    "streamlit>=1.40",
+    "matplotlib>=3.8",
 ]
 
 [project.optional-dependencies]

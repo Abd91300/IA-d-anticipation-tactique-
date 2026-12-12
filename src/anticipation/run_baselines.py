@@ -32,11 +32,18 @@ def training_sets(train: pd.DataFrame, seed: int) -> dict[str, pd.DataFrame]:
     }
 
 
-def run() -> dict:
+def run(models: dict | None = None, oof_model: str | None = None) -> dict:
+    """`models` associe un nom à une fabrique `n_classes -> modèle`.
+
+    Si `oof_model` est donné, les probabilités hors échantillon de ce modèle (entraîné sur
+    `tous`, première graine) sont enregistrées dans data/ pour le démonstrateur.
+    """
     games, actions = data.build()
     examples = dataset.make_examples(actions)
     n_classes = dataset.n_classes(examples.attrs["n_types"])
     fold = examples.game_id.map(dataset.match_folds(examples.game_id))
+    models = models or MODELS
+    oof = np.zeros((len(examples), n_classes), dtype=np.float32)
 
     scores: dict[tuple, list[pd.DataFrame]] = {}
     start = time.time()
@@ -46,8 +53,10 @@ def run() -> dict:
             is_team = test.team_id == config.TEAM_ID
             tests = {"leverkusen": test[is_team], "adversaires": test[~is_team]}
             for train_name, subset in training_sets(train, seed).items():
-                for model_name, model_class in MODELS.items():
+                for model_name, model_class in models.items():
                     model = model_class(n_classes).fit(subset, seed=seed)
+                    if model_name == oof_model and train_name == "tous" and seed == config.SEEDS[0]:
+                        oof[(fold == k).to_numpy()] = model.predict_proba(test)
                     for eval_name, eval_set in tests.items():
                         s = evaluate.per_action(model.predict_proba(eval_set), eval_set)
                         scores.setdefault((model_name, train_name, eval_name, seed), []).append(s)
@@ -55,7 +64,7 @@ def run() -> dict:
 
     rng = np.random.default_rng(config.FOLD_SEED)
     match_sums, rows = {}, []
-    for model_name in MODELS:
+    for model_name in models:
         for train_name in TRAIN_SETS:
             for eval_name in EVAL_SETS:
                 per_seed = [pd.concat(scores[(model_name, train_name, eval_name, s)]) for s in config.SEEDS]
@@ -70,10 +79,11 @@ def run() -> dict:
                     row[f"{metric}_ic"] = [low, high]
                     row[f"{metric}_ecart_type_graines"] = float(np.std([s[metric].mean() for s in per_seed]))
                 row["ece"] = float(np.mean([evaluate.calibration_error(s) for s in per_seed]))
+                row["par_match"] = sums.reset_index().to_dict(orient="list")
                 rows.append(row)
 
     differences = []
-    for model_name in MODELS:
+    for model_name in models:
         for eval_name in EVAL_SETS:
             a = match_sums[(model_name, "leverkusen", eval_name)]
             b = match_sums[(model_name, "adversaires", eval_name)]
@@ -82,6 +92,9 @@ def run() -> dict:
                 differences.append({"modele": model_name, "evaluation": eval_name, "metrique": metric,
                                     "ecart": mean, "ic": [low, high]})
 
+    if oof_model:
+        np.savez_compressed(config.DATA_DIR / f"oof_{oof_model}.npz", proba=oof,
+                            action_row=examples.action_row.to_numpy())
     return {
         "donnees": {"matchs": len(games), "actions": len(actions), "exemples": len(examples),
                     "classes": n_classes, "classes_observees": int(examples.y.nunique())},
@@ -92,13 +105,13 @@ def run() -> dict:
     }
 
 
-def to_markdown(results: dict) -> str:
+def to_markdown(results: dict, title: str = "Baselines", command: str = "make baselines") -> str:
     pct = lambda v: f"{100 * v:.1f}"
     d = results["donnees"]
     out = [
-        "# Baselines — Bayer Leverkusen 2023/24",
+        f"# {title} — Bayer Leverkusen 2023/24",
         "",
-        "Fichier généré par `make baselines`. Ne pas modifier à la main.",
+        f"Fichier généré par `{command}`. Ne pas modifier à la main.",
         "",
         "Données : StatsBomb Open Data (https://github.com/statsbomb/open-data), usage non commercial.",
         "",

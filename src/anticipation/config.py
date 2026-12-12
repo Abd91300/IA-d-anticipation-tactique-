@@ -24,3 +24,9 @@ N_FOLDS = 5          # validation croisée groupée par match
 FOLD_SEED = 20261211 # graine du tirage des blocs, fixée une fois
 SEEDS = (0, 1, 2)
 N_BOOTSTRAP = 2000
+
+# Modèle séquentiel
+SEQ_LENGTH = 16      # actions de contexte vues par le modèle séquentiel
+SEQ_EPOCHS = 25      # maximum ; arrêt anticipé sur des matchs de validation internes
+SEQ_PATIENCE = 2
+SEQ_VALID_MATCHES = 4

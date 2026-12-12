@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup data baselines test all
+.PHONY: setup data baselines sequentiel demo test all
 
 setup:
 	uv venv --python 3.11 .venv
@@ -12,7 +12,13 @@ data:
 baselines:
 	$(PY) -m anticipation.run_baselines
 
+sequentiel:
+	$(PY) -m anticipation.run_sequentiel
+
+demo:
+	$(PY) -m streamlit run app/demo.py
+
 test:
 	$(PY) -m pytest -q
 
-all: data baselines
+all: data baselines sequentiel

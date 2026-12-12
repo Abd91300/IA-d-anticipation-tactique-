@@ -20,6 +20,11 @@ def n_classes(n_types: int) -> int:
     return n_types * config.N_ZONES
 
 
+def sort_actions(actions: pd.DataFrame) -> pd.DataFrame:
+    """Ordre de jeu. `action_row` des exemples renvoie à une ligne de ce tableau."""
+    return actions.sort_values(["game_id", "period_id", "action_id"]).reset_index(drop=True)
+
+
 def make_examples(actions: pd.DataFrame, history: int = config.HISTORY) -> pd.DataFrame:
     """Une ligne par action cible, avec les `history` actions précédentes de la même période.
 
@@ -27,11 +32,12 @@ def make_examples(actions: pd.DataFrame, history: int = config.HISTORY) -> pd.Da
     cible. Aucune information de l'action cible (instant, position de départ) n'entre dans
     les variables explicatives. L'équipe qui joue la cible est supposée connue.
     """
-    a = actions.sort_values(["game_id", "period_id", "action_id"]).reset_index(drop=True)
+    a = sort_actions(actions)
     key = a.game_id.astype(str) + "_" + a.period_id.astype(str)
 
     out = pd.DataFrame(
         {
+            "action_row": np.arange(len(a)),
             "game_id": a.game_id,
             "team_id": a.team_id,
             "period_id": a.period_id,
@@ -66,7 +72,7 @@ def make_examples(actions: pd.DataFrame, history: int = config.HISTORY) -> pd.Da
 
 
 def feature_columns(examples: pd.DataFrame) -> list[str]:
-    excluded = {"game_id", "team_id", "y", "y_type", "y_zone"}
+    excluded = {"action_row", "game_id", "team_id", "y", "y_type", "y_zone"}
     return [c for c in examples.columns if c not in excluded]
 
 
