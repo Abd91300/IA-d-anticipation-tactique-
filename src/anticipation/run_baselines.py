@@ -148,7 +148,7 @@ if __name__ == "__main__":
     import warnings
 
     warnings.filterwarnings("ignore")
-    results = run()
+    results = run(oof_model="gradient_boosting")
     config.REPORTS_DIR.mkdir(exist_ok=True)
     (config.REPORTS_DIR / "baselines.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
     (config.REPORTS_DIR / "baselines.md").write_text(to_markdown(results))

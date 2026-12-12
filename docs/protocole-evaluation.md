@@ -56,4 +56,6 @@ La spécialisation est dite utile si l'intervalle de confiance à 95 % de l'éca
 - Le modèle `adversaires` apprend sur 17 équipes différentes, donc sur un jeu plus hétérogène que `leverkusen`. L'écart mesure « une équipe précise contre un mélange d'équipes du même championnat », pas « Leverkusen contre une autre équipe précise ».
 - Les conduites de balle SPADL suivent presque mécaniquement les passes. Une variante sans conduites est à évaluer.
 - Une seule équipe : étude de cas, sans portée générale.
-- Pas encore de corpus générique externe ni de modèle séquentiel. La mesure d'énergie (CodeCarbon) et le suivi d'expériences restent à brancher.
+- Modèle séquentiel (ajout du 12 décembre 2026) : encodeur Transformer à 2 couches sur les 16 actions précédentes, entraîné de zéro sur chacun des trois jeux, avec arrêt anticipé sur 4 matchs retirés de l'entraînement. Le nombre maximal d'époques a été relevé de 12 à 25 après un essai sur le premier bloc ; ce bloc a donc été vu. Aucune autre recherche d'hyperparamètres.
+- Le modèle séquentiel est entraîné de zéro, pas affiné à partir d'un modèle générique : la comparaison « générique, adapté, spécialisé » par affinage reste à faire.
+- Pas encore de corpus générique externe. La mesure d'énergie (CodeCarbon) et le suivi d'expériences restent à brancher.

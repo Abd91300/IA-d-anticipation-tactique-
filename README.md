@@ -18,7 +18,13 @@ make setup
 make all
 ```
 
-`make all` télécharge les 34 matchs, les convertit au format SPADL, évalue les baselines et écrit `reports/baselines.md`. Compter une quinzaine de minutes sur 4 cœurs.
+`make all` télécharge les 34 matchs, les convertit au format SPADL, évalue les baselines puis le modèle séquentiel, et écrit `reports/baselines.md` et `reports/sequentiel.md`. Compter environ une heure et quart sur 4 cœurs, sans carte graphique.
+
+```bash
+make demo
+```
+
+`make demo` ouvre le démonstrateur dans le navigateur : une action réelle est mise en pause, le modèle propose trois suites, puis on montre la suite réelle. Les prédictions affichées viennent toujours d'un modèle qui n'a pas vu le match.
 
 ```bash
 make test
@@ -34,15 +40,31 @@ make test
 | `src/anticipation/baselines.py` | Fréquences, chaîne de Markov, gradient boosting |
 | `src/anticipation/evaluate.py` | Métriques, calibration, intervalles de confiance |
 | `src/anticipation/run_baselines.py` | Évaluation complète et rapport |
+| `src/anticipation/sequence.py` | Modèle séquentiel (encodeur Transformer) |
+| `src/anticipation/run_sequentiel.py` | Évaluation du modèle séquentiel, comparaison au gradient boosting |
+| `app/demo.py` | Démonstrateur Streamlit |
 | `docs/protocole-evaluation.md` | Protocole d'évaluation, version 0 |
 | `docs/registre-donnees.md` | Sources, licences, usages autorisés |
 | `docs/etat-de-l-art/` | État de l'art (LaTeX et PDF) |
-| `reports/baselines.md` | Résultats générés |
+| `reports/baselines.md`, `reports/sequentiel.md` | Résultats générés |
+
+## Résultats au 12 décembre 2026
+
+Sur les actions de Leverkusen, cible type × zone d'arrivée, modèles entraînés sur tous les matchs d'entraînement :
+
+| Modèle | Top 1 | Top 3 | Log-loss |
+|---|---|---|---|
+| Fréquences | 6,3 % | 19,6 % | 3,548 |
+| Chaîne de Markov | 53,2 % | 76,8 % | 1,660 |
+| Gradient boosting | 56,6 % | 83,7 % | 1,407 |
+| Modèle séquentiel | 55,3 % | 83,0 % | 1,405 |
+
+Le modèle séquentiel ne bat pas le gradient boosting. L'effet de la spécialisation sur Leverkusen est petit mais mesurable avec le modèle séquentiel (+1,1 point de top 3, intervalle +0,7 à +1,5). Détails et intervalles de confiance dans `reports/`.
 
 ## Suite prévue
 
 1. Valider le protocole en équipe.
-2. Ingérer un corpus générique (saisons 2015/16 de StatsBomb, après comptage des matchs).
-3. Réimplémenter un modèle séquentiel de type Seq2Event et le comparer aux baselines.
-4. Affiner ce modèle sur Leverkusen et sur les adversaires (contrôle).
-5. Démonstrateur web : action en pause, trois suites probables, suite réelle.
+2. Évaluer une variante sans conduites de balle, qui suivent presque mécaniquement les passes.
+3. Ingérer un corpus générique (saisons 2015/16 de StatsBomb, après comptage des matchs).
+4. Affiner un modèle générique sur Leverkusen et sur les adversaires (contrôle).
+5. Faire tester le démonstrateur par des analystes ou des entraîneurs.
