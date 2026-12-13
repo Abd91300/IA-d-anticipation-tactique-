@@ -42,11 +42,13 @@ make test
 | `src/anticipation/run_baselines.py` | Évaluation complète et rapport |
 | `src/anticipation/sequence.py` | Modèle séquentiel (encodeur Transformer) |
 | `src/anticipation/run_sequentiel.py` | Évaluation du modèle séquentiel, comparaison au gradient boosting |
+| `src/anticipation/frames.py` | Résumé des images StatsBomb 360 (contexte spatial) |
+| `src/anticipation/run_360.py` | Comparaison avec et sans contexte spatial |
 | `app/demo.py` | Démonstrateur Streamlit |
 | `docs/protocole-evaluation.md` | Protocole d'évaluation, version 0 |
 | `docs/registre-donnees.md` | Sources, licences, usages autorisés |
 | `docs/etat-de-l-art/` | État de l'art (LaTeX et PDF) |
-| `reports/baselines.md`, `reports/sequentiel.md` | Résultats générés |
+| `reports/baselines.md`, `reports/sequentiel.md`, `reports/contexte-360.md` | Résultats générés |
 
 ## Résultats au 12 décembre 2026
 
@@ -60,6 +62,8 @@ Sur les actions de Leverkusen, cible type × zone d'arrivée, modèles entraîn�
 | Modèle séquentiel | 55,3 % | 83,0 % | 1,405 |
 
 Le modèle séquentiel ne bat pas le gradient boosting. L'effet de la spécialisation sur Leverkusen est petit mais mesurable avec le modèle séquentiel (+1,1 point de top 3, intervalle +0,7 à +1,5). Détails et intervalles de confiance dans `reports/`.
+
+Contexte spatial StatsBomb 360 (`make contexte360`, environ une heure et quart) : ajouter le résumé des images figées apporte +0,3 point de top 3 au gradient boosting (intervalle +0,1 à +0,4) et dégrade le modèle séquentiel de 0,5 point. Gain réel mais très faible avec cette représentation.
 
 ## Suite prévue
 

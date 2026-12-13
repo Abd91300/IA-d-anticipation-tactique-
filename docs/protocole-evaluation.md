@@ -58,4 +58,5 @@ La spécialisation est dite utile si l'intervalle de confiance à 95 % de l'éca
 - Une seule équipe : étude de cas, sans portée générale.
 - Modèle séquentiel (ajout du 12 décembre 2026) : encodeur Transformer à 2 couches sur les 16 actions précédentes, entraîné de zéro sur chacun des trois jeux, avec arrêt anticipé sur 4 matchs retirés de l'entraînement. Le nombre maximal d'époques a été relevé de 12 à 25 après un essai sur le premier bloc ; ce bloc a donc été vu. Aucune autre recherche d'hyperparamètres.
 - Le modèle séquentiel est entraîné de zéro, pas affiné à partir d'un modèle générique : la comparaison « générique, adapté, spécialisé » par affinage reste à faire.
+- Contexte spatial 360 (ajout du 13 décembre 2026) : résumé des images figées des actions du contexte, jamais de l'action cible. 77,7 % des actions ont une image ; 3 matchs sur 34 n'en ont aucune. Le résumé (effectifs par zone, pression sur le porteur) a été choisi a priori, sans essai d'autres représentations. Résultats dans `reports/contexte-360.md`.
 - Pas encore de corpus générique externe. La mesure d'énergie (CodeCarbon) et le suivi d'expériences restent à brancher.
