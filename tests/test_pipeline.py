@@ -103,3 +103,30 @@ def test_sequence_padding_stops_at_the_period_start():
     sequences = SequenceData(actions, length=8)
     batch = sequences.batch(np.array([22]))  # 3e action de la seconde période
     assert batch["pad"][0].tolist() == [True] * 6 + [False] * 2
+
+
+def test_frame_summary_counts_players_and_pressure():
+    from anticipation import frames
+
+    frame = [
+        {"teammate": True, "actor": True, "keeper": False, "location": [60.0, 40.0]},
+        {"teammate": True, "actor": False, "keeper": False, "location": [60.0, 34.0]},
+        {"teammate": False, "actor": False, "keeper": False, "location": [63.0, 40.0]},
+        {"teammate": False, "actor": False, "keeper": True, "location": [118.0, 40.0]},
+    ]
+    s = pd.Series(frames.summarize(frame), index=frames.COLUMNS)
+    assert s[frames.MATES].sum() == 1 and s[frames.OPPONENTS].sum() == 2  # le porteur n'est pas compté
+    assert s.near_opp == pytest.approx(3 * 105 / 120)
+    assert s.opp_5m == 1 and s.opp_10m == 1 and s.has_frame == 1
+
+
+def test_frame_summary_is_mirrored_for_the_other_team():
+    from anticipation import frames
+
+    values = np.arange(len(frames.COLUMNS), dtype=float)[None, :]
+    kept = frames.for_team(values, np.array([True]))
+    flipped = frames.for_team(values, np.array([False]))
+    n = config.N_ZONES
+    assert (kept == values).all()
+    assert (flipped[0, :n] == values[0, n:2 * n][::-1]).all()   # adversaires devenus coéquipiers, zones retournées
+    assert (flipped[0, 2 * n:] == values[0, 2 * n:]).all()

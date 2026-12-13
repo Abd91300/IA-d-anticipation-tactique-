@@ -20,9 +20,19 @@ from .dataset import sort_actions, zone_of
 class SequenceData:
     """Tableaux par action, dans l'ordre de jeu, à partir desquels on assemble les contextes."""
 
-    def __init__(self, actions: pd.DataFrame, length: int = config.SEQ_LENGTH):
+    def __init__(self, actions: pd.DataFrame, length: int = config.SEQ_LENGTH,
+                 frames: pd.DataFrame | None = None):
         a = sort_actions(actions)
         self.length = length
+        # Résumés des images 360, une ligne par action (optionnel). Distances ramenées à ~1.
+        self.frames = None
+        if frames is not None:
+            from .frames import PRESSURE
+            scale = np.ones(frames.shape[1], dtype=np.float32)
+            for name in ("near_opp", "near_mate"):
+                scale[frames.columns.get_loc(name)] = 10.0
+            self.frames = frames.to_numpy(dtype=np.float32) / scale
+        self.n_cont = 5 + (0 if frames is None else frames.shape[1])
         self.n_types = int(a.type_id.max()) + 1
         self.n_results = int(a.result_id.max()) + 1
         self.type = a.type_id.to_numpy()
@@ -54,7 +64,11 @@ class SequenceData:
         dt = np.clip(self.time[nxt] - self.time[safe], 0, 60) / 10.0
         dt[:, -1] = 0.0
 
-        cont = np.concatenate([xy, dt[..., None]], axis=-1).astype(np.float32)
+        parts = [xy, dt[..., None]]
+        if self.frames is not None:
+            from .frames import for_team
+            parts.append(for_team(self.frames[safe], same))
+        cont = np.concatenate(parts, axis=-1).astype(np.float32)
         cont[~mask] = 0.0
         return {
             "type": torch.from_numpy(np.where(mask, self.type[safe] + 1, 0)),
@@ -67,14 +81,14 @@ class SequenceData:
 
 
 class NextActionModel(nn.Module):
-    def __init__(self, n_types: int, n_results: int, n_classes: int, length: int,
+    def __init__(self, n_types: int, n_results: int, n_classes: int, length: int, n_cont: int = 5,
                  dim: int = 64, heads: int = 4, layers: int = 2, dropout: float = 0.1):
         super().__init__()
         self.type_emb = nn.Embedding(n_types + 1, dim, padding_idx=0)
         self.zone = nn.Embedding(config.N_ZONES + 1, dim, padding_idx=0)
         self.result = nn.Embedding(n_results + 1, dim, padding_idx=0)
         self.same = nn.Embedding(3, dim, padding_idx=0)
-        self.cont = nn.Linear(5, dim)
+        self.cont = nn.Linear(n_cont, dim)
         self.position = nn.Parameter(torch.zeros(length, dim))
         layer = nn.TransformerEncoderLayer(dim, heads, dim * 2, dropout, batch_first=True, norm_first=True)
         self.encoder = nn.TransformerEncoder(layer, layers, enable_nested_tensor=False)
@@ -114,7 +128,7 @@ class Sequential:
         valid, fit = train[train.game_id.isin(held)], train[~train.game_id.isin(held)]
 
         d = self.data
-        self.model_ = NextActionModel(d.n_types, d.n_results, self.n_classes, d.length)
+        self.model_ = NextActionModel(d.n_types, d.n_results, self.n_classes, d.length, d.n_cont)
         optimizer = torch.optim.AdamW(self.model_.parameters(), lr=self.lr, weight_decay=0.01)
         rows, y = fit.action_row.to_numpy(), torch.from_numpy(fit.y.to_numpy())
         best, best_state, stale = float("inf"), None, 0

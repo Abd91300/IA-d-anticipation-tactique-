@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: setup data baselines sequentiel demo test all
+.PHONY: setup data baselines sequentiel contexte360 demo test all
 
 setup:
 	uv venv --python 3.11 .venv
@@ -14,6 +14,10 @@ baselines:
 
 sequentiel:
 	$(PY) -m anticipation.run_sequentiel
+
+contexte360:
+	$(PY) -m anticipation.frames
+	$(PY) -m anticipation.run_360
 
 demo:
 	$(PY) -m streamlit run app/demo.py
